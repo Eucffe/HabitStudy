@@ -1,0 +1,16 @@
+{
+  "name": "stale-mine-trot-e6mkd",
+  "productName": "stale-mine-trot-e6mkd",
+  "description": "My Electron application description",
+  "keywords": [],
+  "main": "./main.js",
+  "version": "1.0.0",
+  "author": "ecf_ufe",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "41.1.1"
+  }
+}

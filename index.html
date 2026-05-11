@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>HabitStudy — трекер привычек с очками и уровнями</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f5f7fc 0%, #eef2f8 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            padding: 24px 20px;
+            color: #1a2c3e;
+        }
+
+        .app-container {
+            max-width: 750px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(2px);
+            border-radius: 48px;
+            box-shadow: 0 20px 40px rgba(0,10,30,0.12), 0 4px 12px rgba(0,0,0,0.05);
+            overflow: hidden;
+            padding: 24px 28px 36px;
+            transition: all 0.2s;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2B6A9F, #1E4A6E);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h1 small {
+            font-size: 0.75rem;
+            background: #d9e6f2;
+            padding: 4px 12px;
+            border-radius: 40px;
+            color: #1e4a6e;
+            font-weight: 500;
+            letter-spacing: normal;
+        }
+
+        .stats-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 16px;
+            background: white;
+            border-radius: 36px;
+            padding: 20px 24px;
+            margin: 20px 0 24px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.02), inset 0 1px 0 rgba(255,255,255,0.8);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 80px;
+            text-align: center;
+            background: #f8fafd;
+            border-radius: 28px;
+            padding: 12px 8px;
+            transition: transform 0.1s ease;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1f5e8e;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            color: #5b7c9c;
+            margin-top: 6px;
+        }
+
+        .rating-stars {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .star {
+            font-size: 1.4rem;
+            color: #d4dce6;
+            transition: 0.1s;
+        }
+
+        .star.active {
+            color: #f5b042;
+            text-shadow: 0 0 3px #ffcd7e;
+        }
+
+        .progress-section {
+            background: white;
+            border-radius: 28px;
+            padding: 14px 20px;
+            margin-bottom: 24px;
+            border: 1px solid #e9edf2;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2c577b;
+        }
+
+        .progress-bar-bg {
+            background: #e2e8f0;
+            border-radius: 40px;
+            height: 12px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px #0001;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #389e6b, #2b7a57);
+            width: 0%;
+            height: 100%;
+            border-radius: 40px;
+            transition: width 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .daily-progress {
+            margin-top: 16px;
+            background: #f0f4f9;
+            border-radius: 20px;
+            padding: 8px 12px;
+        }
+
+        .tasks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin: 20px 0 12px 0;
+            flex-wrap: wrap;
+        }
+
+        .tasks-title {
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+
+        .add-task-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .add-task-form input {
+            flex: 1;
+            padding: 12px 18px;
+            border-radius: 60px;
+            border: 1px solid #cbdde9;
+            background: white;
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .add-task-form input:focus {
+            border-color: #2b6a9f;
+            box-shadow: 0 0 0 2px rgba(43,106,159,0.2);
+        }
+
+        button {
+            background: #2b6a9f;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 60px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        button:hover {
+            background: #1f557f;
+            transform: scale(0.97);
+        }
+
+        button:active {
+            background: #144461;
+        }
+
+        .end-day-btn {
+            background: linear-gradient(95deg, #4b6e4b, #2a5a3a);
+            width: 100%;
+            margin: 18px 0 20px;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+        }
+
+        .end-day-btn:disabled {
+            background: #9cb0be;
+            transform: none;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 12px;
+            max-height: 380px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        .task-item {
+            background: white;
+            border-radius: 60px;
+            padding: 6px 10px 6px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+            border: 1px solid #eef2f8;
+            transition: 0.1s;
+        }
+
+        .task-check {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: #2b6a9f;
+        }
+
+        .task-name {
+            flex: 1;
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .task-points {
+            background: #eef3fc;
+            padding: 5px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #1e5a7c;
+        }
+
+        .delete-task {
+            background: none;
+            color: #bc8f8f;
+            font-size: 1.4rem;
+            font-weight: bold;
+            padding: 0px 10px;
+            box-shadow: none;
+            background: transparent;
+            transition: 0.1s;
+        }
+        .delete-task:hover {
+            color: #c23b22;
+            background: #ffe8e5;
+            transform: scale(1);
+        }
+
+        .disabled-overlay .task-check {
+            cursor: default;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .day-locked-message {
+            font-size: 0.75rem;
+            background: #ffedd5;
+            border-radius: 40px;
+            padding: 6px 12px;
+            text-align: center;
+            color: #b45309;
+            margin: 8px 0;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 28px;
+            color: #6f8eaa;
+        }
+
+        @media (max-width: 550px) {
+            .app-container {
+                padding: 16px 18px;
+            }
+            .stat-value {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="appRoot">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>📚 HabitStudy <small>очки · уровни</small></h1>
+    </div>
+
+    <!-- Статистика: очки, уровень, серия, рейтинг -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value" id="totalPointsDisplay">0</div>
+            <div class="stat-label">⭐ очки</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="levelDisplay">1</div>
+            <div class="stat-label">📈 уровень</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="streakDisplay">0</div>
+            <div class="stat-label">🔥 серия дней</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">🏆 рейтинг</div>
+            <div class="rating-stars" id="starRatingContainer">
+                <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Прогресс-бар (уровень опыта) -->
+    <div class="progress-section">
+        <div class="progress-header">
+            <span>📊 прогресс до следующего уровня</span>
+            <span id="xpProgressText">0 / 100 XP</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-fill" id="levelProgressFill" style="width: 0%;"></div>
+        </div>
+        <!-- Доп. ежедневный прогресс (завершённые задания / всего) -->
+        <div class="daily-progress">
+            <div class="progress-header">
+                <span>✅ прогресс дня (задания)</span>
+                <span id="dailyProgressFraction">0 / 0</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-fill" id="dailyProgressFill" style="width: 0%; background: #4f9da6;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Управление заданиями -->
+    <div class="tasks-header">
+        <div class="tasks-title">📋 мои привычки</div>
+        <div id="todayPointsPreview" style="font-weight: 600; background: #e8f0fe; padding: 5px 14px; border-radius: 40px;">+0 очков сегодня</div>
+    </div>
+
+    <div class="add-task-form">
+        <input type="text" id="newTaskInput" placeholder="Новое задание, например: Учить английский" maxlength="40">
+        <button id="addTaskBtn">➕ Добавить</button>
+    </div>
+
+    <div id="taskListContainer" class="task-list"></div>
+
+    <div id="lockMessageContainer"></div>
+
+    <button id="endDayButton" class="end-day-btn">🌙 ЗАВЕРШИТЬ ДЕНЬ</button>
+    <footer>✔ Отмечай задания → получай очки в конце дня. Чем больше серия, тем выше твой рейтинг!</footer>
+</div>
+
+<script>
+    // ---------- НАСТРОЙКИ ----------
+    const TASK_BASE_POINTS = 10;       // каждое выполненное задание даёт +10 очков
+
+    // Таблица уровней (minPoints для каждого уровня)
+    const LEVEL_THRESHOLDS = [
+        0,      // lvl 1
+        100,    // lvl 2
+        250,    // lvl 3
+        450,    // lvl 4
+        700,    // lvl 5
+        1000,   // lvl 6
+        1400,   // lvl 7
+        1850,   // lvl 8
+        2400,   // lvl 9
+        3000    // lvl 10
+    ];
+    // Максимальный уровень = len(thresholds)
+    const MAX_LEVEL = LEVEL_THRESHOLDS.length;
+
+    // Функция вычисления уровня по очкам
+    function calcLevelFromPoints(points) {
+        let lvl = 1;
+        for (let i = 1; i < LEVEL_THRESHOLDS.length; i++) {
+            if (points >= LEVEL_THRESHOLDS[i]) lvl = i+1;
+            else break;
+        }
+        return Math.min(lvl, MAX_LEVEL);
+    }
+
+    // XP до следующего уровня (процент)
+    function getLevelProgressPercent(points) {
+        const currentLvl = calcLevelFromPoints(points);
+        if (currentLvl === MAX_LEVEL) return 100;
+        const currentThreshold = LEVEL_THRESHOLDS[currentLvl-1];
+        const nextThreshold = LEVEL_THRESHOLDS[currentLvl];
+        const needed = nextThreshold - currentThreshold;
+        const earned = points - currentThreshold;
+        if (needed <= 0) return 100;
+        return Math.min(100, Math.floor((earned / needed) * 100));
+    }
+
+    // Рейтинг (звёзды 1-5) на основе очков
+    function getRatingStars(points) {
+        if (points >= 700) return 5;
+        if (points >= 450) return 4;
+        if (points >= 250) return 3;
+        if (points >= 100) return 2;
+        return 1;
+    }
+
+    // ---------- ГЛОБАЛЬНОЕ СОСТОЯНИЕ ----------
+    let tasks = [];            // { id, name, completed, pointsValue }
+    let totalPoints = 0;
+    let streak = 0;
+    let lastEndDate = null;    // строка YYYY-MM-DD
+
+    // DOM элементы
+    const totalPointsSpan = document.getElementById('totalPointsDisplay');
+    const levelDisplaySpan = document.getElementById('levelDisplay');
+    const streakDisplaySpan = document.getElementById('streakDisplay');
+    const starContainer = document.getElementById('starRatingContainer');
+    const levelProgressFill = document.getElementById('levelProgressFill');
+    const xpProgressTextSpan = document.getElementById('xpProgressText');
+    const dailyProgressFill = document.getElementById('dailyProgressFill');
+    const dailyProgressFractionSpan = document.getElementById('dailyProgressFraction');
+    const todayPointsPreviewSpan = document.getElementById('todayPointsPreview');
+    const taskListContainer = document.getElementById('taskListContainer');
+    const endDayBtn = document.getElementById('endDayButton');
+    const lockMessageDiv = document.getElementById('lockMessageContainer');
+    const addTaskBtn = document.getElementById('addTaskBtn');
+    const newTaskInput = document.getElementById('newTaskInput');
+
+    // ---------- LocalStorage ----------
+    function saveDataToLocal() {
+        const dataToStore = {
+            tasks: tasks.map(t => ({ id: t.id, name: t.name, completed: t.completed, pointsValue: t.pointsValue })),
+            totalPoints: totalPoints,
+            streak: streak,
+            lastEndDate: lastEndDate
+        };
+        localStorage.setItem('habitStudyData', JSON.stringify(dataToStore));
+    }
+
+    function loadDataFromLocal() {
+        const raw = localStorage.getItem('habitStudyData');
+        if (!raw) return false;
+        try {
+            const data = JSON.parse(raw);
+            tasks = data.tasks || [];
+            totalPoints = data.totalPoints ?? 0;
+            streak = data.streak ?? 0;
+            lastEndDate = data.lastEndDate ?? null;
+
+            // гарантия полей completed, pointsValue
+            tasks = tasks.map(t => ({ ...t, completed: t.completed || false, pointsValue: TASK_BASE_POINTS }));
+            return true;
+        } catch(e) { console.warn(e); return false; }
+    }
+
+    // инициализация или дефолтные задачи
+    function initDefaultData() {
+        if (!loadDataFromLocal() || tasks.length === 0) {
+            tasks = [
+                { id: Date.now() + 1, name: "📖 Прочитать 20 мин", completed: false, pointsValue: TASK_BASE_POINTS },
+                { id: Date.now() + 2, name: "✍️ Практика кода", completed: false, pointsValue: TASK_BASE_POINTS },
+                { id: Date.now() + 3, name: "🧘 Утренняя зарядка", completed: false, pointsValue: TASK_BASE_POINTS }
+            ];
+            totalPoints = 0;
+            streak = 0;
+            lastEndDate = null;
+            saveDataToLocal();
+        }
+    }
+
+    // ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ UI ----------
+    function updateAllUI() {
+        // очки и уровень
+        totalPointsSpan.innerText = Math.floor(totalPoints);
+        const currentLevel = calcLevelFromPoints(totalPoints);
+        levelDisplaySpan.innerText = currentLevel;
+        
+        // серия
+        streakDisplaySpan.innerText = streak;
+        
+        // рейтинг звёзды
+        const starsCount = getRatingStars(totalPoints);
+        const starSpans = starContainer.querySelectorAll('.star');
+        starSpans.forEach((star, idx) => {
+            if (idx < starsCount) star.classList.add('active');
+            else star.classList.remove('active');
+        });
+        
+        // прогресс-бар уровня
+        const percent = getLevelProgressPercent(totalPoints);
+        levelProgressFill.style.width = `${percent}%`;
+        const lvl = calcLevelFromPoints(totalPoints);
+        const currThreshold = LEVEL_THRESHOLDS[lvl-1];
+        const nextThreshold = LEVEL_THRESHOLDS[lvl] ?? currThreshold + 100;
+        if (lvl === MAX_LEVEL) {
+            xpProgressTextSpan.innerText = `MAX LVL (${totalPoints} XP)`;
+        } else {
+            const needed = nextThreshold - currThreshold;
+            const earned = totalPoints - currThreshold;
+            xpProgressTextSpan.innerText = `${earned} / ${needed} XP`;
+        }
+        
+        // обновляем список задач
+        renderTasksList();
+        
+        // ежедневный прогресс и превью очков (сегодняшние)
+        updateDailyProgressAndPreview();
+        
+        // проверка: заблокирован ли день ?
+        const todayStr = getTodayDateStr();
+        const isDayEnded = (lastEndDate === todayStr);
+        const isLocked = isDayEnded;
+        
+        // блокируем чекбоксы если день завершён
+        toggleTaskCheckboxesEnable(!isLocked);
+        endDayBtn.disabled = isLocked;
+        
+        if (isLocked) {
+            lockMessageDiv.innerHTML = '<div class="day-locked-message">🔒 Сегодняшний день уже завершён. Завтра можно будет отмечать новые задания и снова нажать «Завершить день».</div>';
+        } else {
+            lockMessageDiv.innerHTML = '';
+        }
+        
+        saveDataToLocal();
+    }
+    
+    function getTodayDateStr() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2,'0');
+        const day = String(now.getDate()).padStart(2,'0');
+        return `${year}-${month}-${day}`;
+    }
+    
+    function getYesterdayDateStr(today) {
+        const dateObj = new Date(today);
+        dateObj.setDate(dateObj.getDate() - 1);
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2,'0');
+        const d = String(dateObj.getDate()).padStart(2,'0');
+        return `${y}-${m}-${d}`;
+    }
+    
+    // подсчёт сегодняшних очков (сумма по completed = true)
+    function computeTodayPointsEarned() {
+        return tasks.filter(t => t.completed === true).reduce((sum, t) => sum + (t.pointsValue || TASK_BASE_POINTS), 0);
+    }
+    
+    function updateDailyProgressAndPreview() {
+        const totalTasksCount = tasks.length;
+        const completedCount = tasks.filter(t => t.completed).length;
+        const percentDaily = totalTasksCount === 0 ? 0 : (completedCount / totalTasksCount) * 100;
+        dailyProgressFill.style.width = `${percentDaily}%`;
+        dailyProgressFractionSpan.innerText = `${completedCount} / ${totalTasksCount}`;
+        
+        const potentialPoints = computeTodayPointsEarned();
+        todayPointsPreviewSpan.innerText = `+${potentialPoints} очков сегодня`;
+    }
+    
+    function renderTasksList() {
+        if (!taskListContainer) return;
+        if (tasks.length === 0) {
+            taskListContainer.innerHTML = `<div style="text-align:center; padding:20px;">✨ Добавь свои задания сверху ✨</div>`;
+            return;
+        }
+        const todayStr = getTodayDateStr();
+        const isLocked = (lastEndDate === todayStr);
+        
+        taskListContainer.innerHTML = tasks.map(task => `
+            <div class="task-item" data-task-id="${task.id}">
+                <input type="checkbox" class="task-check" data-id="${task.id}" ${task.completed ? 'checked' : ''} ${isLocked ? 'disabled' : ''}>
+                <span class="task-name">${escapeHtml(task.name)}</span>
+                <span class="task-points">+${task.pointsValue || TASK_BASE_POINTS} pts</span>
+                <button class="delete-task" data-id="${task.id}" ${isLocked ? 'disabled style="opacity:0.5;"' : ''}>✕</button>
+            </div>
+        `).join('');
+        
+        // attach events динамически (checkbox, удаление)
+        document.querySelectorAll('.task-check').forEach(cb => {
+            cb.addEventListener('change', (e) => {
+                if (isLocked) return;
+                const taskId = Number(cb.dataset.id);
+                const task = tasks.find(t => t.id === taskId);
+                if (task) {
+                    task.completed = cb.checked;
+                    updateDailyProgressAndPreview();
+                    saveDataToLocal();
+                }
+            });
+        });
+        
+        document.querySelectorAll('.delete-task').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (isLocked) return;
+                const taskId = Number(btn.dataset.id);
+                removeTaskById(taskId);
+            });
+        });
+    }
+    
+    function toggleTaskCheckboxesEnable(enabled) {
+        // влияет на будущий рендер, но также проще перерисовать
+        // просто перерендерим список с учетом disabled свойств
+        renderTasksList(); 
+        // дополнительно, если нужно глобально, но повторный рендер уже сделает правильные disabled 
+    }
+    
+    function removeTaskById(taskId) {
+        tasks = tasks.filter(t => t.id !== taskId);
+        saveDataToLocal();
+        updateAllUI();
+    }
+    
+    function addNewTask(taskName) {
+        const nameClean = taskName.trim();
+        if (nameClean === "") {
+            alert("Введите название задания");
+            return false;
+        }
+        const newId = Date.now();
+        tasks.push({
+            id: newId,
+            name: nameClean,
+            completed: false,
+            pointsValue: TASK_BASE_POINTS
+        });
+        saveDataToLocal();
+        updateAllUI();
+        return true;
+    }
+    
+    // ОСНОВНАЯ ЛОГИКА ЗАВЕРШЕНИЯ ДНЯ
+    function finishDay() {
+        const today = getTodayDateStr();
+        if (lastEndDate === today) {
+            alert("Сегодня вы уже завершили день! Новые очки можно получить завтра.");
+            return;
+        }
+        
+        // собираем завершённые задания
+        const completedTasks = tasks.filter(t => t.completed === true);
+        const completedCount = completedTasks.length;
+        let pointsEarnedToday = 0;
+        if (completedCount > 0) {
+            pointsEarnedToday = completedTasks.reduce((sum, t) => sum + (t.pointsValue || TASK_BASE_POINTS), 0);
+            // начисляем очки в общий счёт
+            totalPoints += pointsEarnedToday;
+        }
+        
+        // --- Логика серии (streak) ---
+        let newStreak = streak;
+        if (completedCount > 0) {
+            if (lastEndDate === null) {
+                newStreak = 1;
+            } else {
+                const yesterday = getYesterdayDateStr(today);
+                if (lastEndDate === yesterday) {
+                    newStreak = streak + 1;
+                } else if (lastEndDate === today) {
+                    newStreak = streak; // не должно случиться, но защита
+                } else {
+                    newStreak = 1;
+                }
+            }
+        } else {
+            // ни одного задания не выполнено -> серия сбрасывается
+            newStreak = 0;
+        }
+        
+        streak = newStreak;
+        lastEndDate = today;
+        
+        // СБРАСЫВАЕМ completed у всех задач для нового дня
+        tasks = tasks.map(t => ({ ...t, completed: false }));
+        
+        // Сохраняем в localstorage
+        saveDataToLocal();
+        
+        // обновляем интерфейс полностью
+        updateAllUI();
+        
+        let message = `🏁 День завершён! `;
+        if (pointsEarnedToday > 0) {
+            message += `Ты получил ${pointsEarnedToday} очков. `;
+        } else {
+            message += `Сегодня нет выполненных заданий. Очки не начислены. `;
+        }
+        message += `🔥 Серия: ${streak} дней.`;
+        alert(message);
+    }
+    
+    // эскейп HTML
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+    
+    // проверка смены дня при загрузке (если дата изменилась с прошлого визита)
+    function checkAndResetIfNewDay() {
+        const today = getTodayDateStr();
+        if (lastEndDate && lastEndDate !== today) {
+            // день новый, а предыдущий возможно не был закрыт? но логика: при завершении дня мы сбрасывали completed
+            // если пользователь просто заходит на след день, нужно убедиться что completed = false (они уже false после последнего end)
+            // также никаких автоматических начислений, только UI разблокируется
+            // важно: если lastEndDate < today, то просто разблокируем чекбоксы, ничего не меняем
+            // при этом tasks.completed уже false от прошлого завершения, но на всякий случай
+            let needSave = false;
+            tasks.forEach(t => {
+                if (t.completed === true) {
+                    t.completed = false;
+                    needSave = true;
+                }
+            });
+            if (needSave) saveDataToLocal();
+        }
+        updateAllUI(); // обновит блокировку если день != today
+    }
+    
+    // Инициализация
+    function initApp() {
+        initDefaultData();
+        // синхронизация параметров с хранилищем повторно
+        const raw = localStorage.getItem('habitStudyData');
+        if (raw) {
+            try {
+                const data = JSON.parse(raw);
+                tasks = data.tasks || tasks;
+                totalPoints = data.totalPoints ?? 0;
+                streak = data.streak ?? 0;
+                lastEndDate = data.lastEndDate ?? null;
+                tasks = tasks.map(t => ({ ...t, completed: t.completed || false, pointsValue: TASK_BASE_POINTS }));
+            } catch(e) {}
+        }
+        checkAndResetIfNewDay();
+        updateAllUI();
+        
+        // кнопки событий
+        endDayBtn.addEventListener('click', finishDay);
+        addTaskBtn.addEventListener('click', () => {
+            const name = newTaskInput.value;
+            if (addNewTask(name)) newTaskInput.value = '';
+        });
+        newTaskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (addNewTask(newTaskInput.value)) newTaskInput.value = '';
+            }
+        });
+    }
+    
+    initApp();
+</script>
+</body>
+</html>
